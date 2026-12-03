@@ -13,6 +13,8 @@ class ElidedLabel;
 
 class DetailsPane : public QFrame
 {
+    Q_OBJECT
+
 public:
     DetailsPane(QWidget* parent);
 

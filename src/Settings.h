@@ -97,6 +97,7 @@ public:
     SettingsItemWindowGeometry settings_window_geometry;
     SettingsItemWindowGeometry coverart_window_geometry;
     SettingsItem<QStringList> audio_dir_paths;
+    SettingsItem<QStringList> enabled_audio_dir_paths;
     SettingsItem<QHash<QString, QVariant>> audio_library_view_column_widths;
     SettingsItem<QHash<QString, QVariant>> audio_library_view_visual_indexes;
     SettingsItem<QStringList> audio_library_view_hidden_columns;

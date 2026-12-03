@@ -137,6 +137,10 @@ private:
     void saveLibrary();
     void scanAudioDirs();
     void selectRandomItem();
+    void chooseEnabledDirectories();
+    void enableAllDirectories();
+    AudioLibraryAlbumAccess::AlbumFilter getAlbumFilter() const;
+    void updateEnabledDirsButton() const;
     const AudioLibraryView* getCurrentView() const;
     void updateCurrentView();
     void updateCurrentViewIfOlderThan(int msecs);
@@ -162,6 +166,8 @@ private:
     AudioLibraryModel* _model = nullptr;
 
     ViewSelector _view_selector;
+    QToolButton* _enabled_dirs_button = nullptr;
+    QAction* _enable_all_directories_action = nullptr;
 
     std::vector<std::pair<QAction*, QString>> _view_type_actions;
 
