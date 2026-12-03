@@ -4,6 +4,7 @@
 
 #include <filesystem>
 #include <QApplication>
+#include <QDir>
 #include <QTemporaryDir>
 
 class ChooseEnabledDirectories : public testing::Test
@@ -53,8 +54,8 @@ TEST_F(ChooseEnabledDirectories, SetAndGetEnabledDirs)
     dialog.addRoot(QString::fromStdU16String(lib2.u16string()));
 
     const QStringList enabled {
-        QString::fromStdU16String((lib1 / "Metal").u16string()),
-        QString::fromStdU16String(lib2.u16string()),
+        QDir::cleanPath(QString::fromStdU16String((lib1 / "Metal").u16string())),
+        QDir::cleanPath(QString::fromStdU16String(lib2.u16string()))
     };
 
     dialog.setEnabledDirs(enabled);
@@ -68,9 +69,9 @@ TEST_F(ChooseEnabledDirectories, NonExistantDirs)
     dialog.addRoot(QString::fromStdU16String(lib1.u16string()));
     dialog.addRoot(QString::fromStdU16String(lib2.u16string()));
 
-    const auto metal = QString::fromStdU16String((lib1 / "Metal").u16string());
-    const auto jazz = QString::fromStdU16String((lib1 / "Jazz").u16string());
-    const auto something_else_entirely = QString::fromStdU16String((lib1.parent_path() / "something else entirely").u16string());
+    const auto metal = QDir::cleanPath(QString::fromStdU16String((lib1 / "Metal").u16string()));
+    const auto jazz = QDir::cleanPath(QString::fromStdU16String((lib1 / "Jazz").u16string()));
+    const auto something_else_entirely = QDir::cleanPath(QString::fromStdU16String((lib1.parent_path() / "something else entirely").u16string()));
 
     const QStringList enabled {
         metal, jazz, something_else_entirely

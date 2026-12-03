@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "ChooseEnabledDirectoriesDialog.h"
 
+#include <ranges>
 #include <QBoxLayout>
 #include <QDirListing>
 #include <QDialogButtonBox>
@@ -227,7 +228,7 @@ QString ChooseEnabledDirectoriesDialog::getShortDisplayTextForEnabledDirs(const 
 
     // select the directory with the most children
 
-    std::map<int, std::vector<QString>> enable_dirs_sorted_by_number_of_children;
+    std::map<size_t, std::vector<QString>> enable_dirs_sorted_by_number_of_children;
     for (const auto& dir : enabled_dirs)
     {
         size_t count = 0;
