@@ -3,8 +3,6 @@
 
 #include <chrono>
 #include <unordered_set>
-#include <unordered_map>
-#include <set>
 #include <random>
 #include <ranges>
 #include <QtCore/qmimedata.h>
@@ -27,6 +25,7 @@
 #include <QtWidgets/qstyleditemdelegate.h>
 #include <QtWidgets/qtoolbutton.h>
 #include <QtWidgets/qtooltip.h>
+#include "ChooseEnabledDirectoriesDialog.h"
 #include "ImageViewWindow.h"
 #include "project_version.h"
 #include "git_version_info.h"
@@ -422,6 +421,7 @@ MainWindow::MainWindow(Settings& settings, ThreadSafeAudioLibrary& library, Audi
     addMenuAction(*viewmenu, tr("Badly tagged albums"), this, &MainWindow::onShowDuplicateAlbums);
     addMenuAction(*viewmenu, tr("Reload all files"), this, &MainWindow::scanAudioDirs, QKeySequence::Refresh);
     addMenuAction(*viewmenu, tr("Select random item"), this, &MainWindow::selectRandomItem, QKeySequence(Qt::Key_F6));
+    addMenuAction(*viewmenu, tr("Choose enabled folders..."), this, &MainWindow::chooseEnabledDirectories);
 
     auto helpmenu = menubar->addMenu(tr("&Help"));
     addMenuAction(*helpmenu, tr("About..."), this, &MainWindow::onAbout);
@@ -444,6 +444,15 @@ MainWindow::MainWindow(Settings& settings, ThreadSafeAudioLibrary& library, Audi
         _view_selector.move(pos);
         _view_selector.show();
     });
+
+    _enabled_dirs_button = new QToolButton(toolarea);
+    _enabled_dirs_button->setToolTip(tr("Choose enabled folders..."));
+    _enabled_dirs_button->setPopupMode(QToolButton::MenuButtonPopup);
+    _enabled_dirs_button->setMenu(new QMenu(_enabled_dirs_button));
+    _enable_all_directories_action = _enabled_dirs_button->menu()->addAction(tr("Enable all folders"));
+    connect(_enabled_dirs_button, &QToolButton::clicked, this, &MainWindow::chooseEnabledDirectories);
+    connect(_enable_all_directories_action, &QAction::triggered, this, &MainWindow::enableAllDirectories);
+    updateEnabledDirsButton();
 
     _model = new AudioLibraryModel(this, _group_uuids);
 
@@ -549,6 +558,7 @@ MainWindow::MainWindow(Settings& settings, ThreadSafeAudioLibrary& library, Audi
     auto* breadcrumb_layout_wrapper = new QHBoxLayout();
     _breadcrumb_layout = new QHBoxLayout();
     breadcrumb_layout_wrapper->addWidget(view_selector_popup_button);
+    breadcrumb_layout_wrapper->addWidget(_enabled_dirs_button);
     breadcrumb_layout_wrapper->addLayout(_breadcrumb_layout);
     breadcrumb_layout_wrapper->addStretch();
     breadcrumb_layout_wrapper->addWidget(_toolbar);
@@ -733,6 +743,8 @@ void MainWindow::onEditPreferences()
 
     if (_settings.audio_dir_paths.getValue() != old_audio_dir_paths)
     {
+        _settings.enabled_audio_dir_paths.setValue(_settings.audio_dir_paths.getValue());
+        updateEnabledDirsButton();
         scanAudioDirs();
     }
 
@@ -1109,6 +1121,69 @@ void MainWindow::selectRandomItem()
     }
 }
 
+/**
+ * It is possible to enable only a subset of the configured audio directories.
+ * Reason: The user may want to see only a certain subdirectory without
+ * having to go through the OS "select folder" dialog each time.
+ */
+void MainWindow::chooseEnabledDirectories()
+{
+    ChooseEnabledDirectoriesDialog dialog(this);
+
+    for (const auto& path : _settings.audio_dir_paths.getValue())
+        dialog.addRoot(path);
+
+    dialog.setEnabledDirs(_settings.enabled_audio_dir_paths.getValue());
+
+    int result = dialog.exec();
+    if (result != QDialog::Accepted)
+        return;
+
+    _settings.enabled_audio_dir_paths.setValue(dialog.getEnabledDirs());
+    updateEnabledDirsButton();
+    updateCurrentView();
+}
+
+void MainWindow::enableAllDirectories()
+{
+    _settings.enabled_audio_dir_paths.setValue(_settings.audio_dir_paths.getValue());
+    updateEnabledDirsButton();
+    updateCurrentView();
+}
+
+/**
+ * @brief Only albums lying in one of the enabled directories will pass through this filter.
+ */
+AudioLibraryAlbumAccess::AlbumFilter MainWindow::getAlbumFilter() const
+{
+    if (_settings.audio_dir_paths.getValue() == _settings.enabled_audio_dir_paths.getValue())
+        return AudioLibraryAlbumAccess::NoFilter;
+
+    QStringList enabled_audio_dir_paths;
+    for (const QString& dir : _settings.enabled_audio_dir_paths.getValue())
+        enabled_audio_dir_paths << QDir::cleanPath(dir);
+
+    return [enabled_audio_dir_paths](const AudioLibraryAlbum* album) {
+        for (const auto track : album->getTracks())
+        {
+            const QString filepath = QDir::cleanPath(track->getFilepath());
+            for (const QString& dir : enabled_audio_dir_paths)
+                if (filepath.startsWith(dir))
+                    return true;
+        }
+
+        return false;
+    };
+}
+
+void MainWindow::updateEnabledDirsButton() const
+{
+    _enabled_dirs_button->setText(ChooseEnabledDirectoriesDialog::getShortDisplayTextForEnabledDirs(_settings.audio_dir_paths.getValue(),
+                                                                                                  _settings.enabled_audio_dir_paths.getValue()));
+
+    _enable_all_directories_action->setEnabled(_settings.audio_dir_paths.getValue() != _settings.enabled_audio_dir_paths.getValue());
+}
+
 const AudioLibraryView* MainWindow::getCurrentView() const
 {
     return _history.getCurrentItems().back()->view.get();
@@ -1192,7 +1267,7 @@ void MainWindow::updateCurrentView()
 
         ThreadSafeAudioLibrary::LibraryAccessor acc(_library);
 
-        current_view->createItems(acc.getLibrary(), current_display_mode, _model);
+        current_view->createItems(AudioLibraryAlbumAccess(acc.getLibrary(), getAlbumFilter()), current_display_mode, _model);
     }
     else
     {
@@ -1208,7 +1283,7 @@ void MainWindow::updateCurrentView()
         {
             ThreadSafeAudioLibrary::LibraryAccessor acc(_library);
 
-            current_view->createItems(acc.getLibrary(), current_display_mode, model);
+            current_view->createItems(AudioLibraryAlbumAccess(acc.getLibrary(), getAlbumFilter()), current_display_mode, model);
         }
 
         _model->deleteLater();
@@ -1313,7 +1388,8 @@ void MainWindow::getFilepathsFromIndex(const QModelIndex& index, std::vector<QSt
 
         std::vector<const AudioLibraryTrack*> tracks;
         if (view->getResolveToTracksIF())
-            view->getResolveToTracksIF()->resolveToTracks(acc.getLibrary(), tracks);
+            view->getResolveToTracksIF()->resolveToTracks(AudioLibraryAlbumAccess(acc.getLibrary(), getAlbumFilter()), tracks);
+            //view->getResolveToTracksIF()->resolveToTracks(_filtered_library, tracks);
 
         for (const AudioLibraryTrack* track : tracks)
             filepaths.push_back(track->getFilepath());
@@ -1339,7 +1415,7 @@ void MainWindow::forEachFilepathAtIndex(const QModelIndex& index, std::function<
 
         std::vector<const AudioLibraryTrack*> tracks;
         if (view->getResolveToTracksIF())
-            view->getResolveToTracksIF()->resolveToTracks(acc.getLibrary(), tracks);
+            view->getResolveToTracksIF()->resolveToTracks(AudioLibraryAlbumAccess(acc.getLibrary(), getAlbumFilter()), tracks);
 
         std::ranges::sort(tracks, [](const AudioLibraryTrack* a, const AudioLibraryTrack* b) {
 

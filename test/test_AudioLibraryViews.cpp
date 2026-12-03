@@ -15,7 +15,7 @@ bool testAudioLibraryView(const AudioLibrary& library, const AudioLibraryView& v
     AudioLibraryGroupUuidCache group_uuids;
     AudioLibraryModel model(nullptr, group_uuids);
 
-    view.createItems(library, display_mode, &model);
+    view.createItems(AudioLibraryAlbumAccess(library, AudioLibraryAlbumAccess::NoFilter), display_mode, &model);
     model.getModel()->sort(AudioLibraryView::ZERO);
 
     // serialize model

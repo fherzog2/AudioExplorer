@@ -11,7 +11,7 @@ class ResolveToTracksIF
 public:
     virtual ~ResolveToTracksIF() = default;
 
-    virtual void resolveToTracks(const AudioLibrary& library, std::vector<const AudioLibraryTrack*>& tracks) const = 0;
+    virtual void resolveToTracks(const AudioLibraryAlbumAccess& albums, std::vector<const AudioLibraryTrack*>& tracks) const = 0;
 };
 
 class AudioLibraryView
@@ -76,7 +76,7 @@ public:
     virtual std::unique_ptr<AudioLibraryView> clone() const = 0;
     virtual QString getDisplayName() const = 0;
     virtual std::vector<DisplayMode> getSupportedModes() const = 0;
-    virtual void createItems(const AudioLibrary& library,
+    virtual void createItems(const AudioLibraryAlbumAccess& albums,
         DisplayMode display_mode,
         AudioLibraryModel* model) const = 0;
     virtual const ResolveToTracksIF* getResolveToTracksIF() const;
@@ -91,7 +91,7 @@ public:
     std::unique_ptr<AudioLibraryView> clone() const override;
     QString getDisplayName() const override;
     std::vector<DisplayMode> getSupportedModes() const override;
-    void createItems(const AudioLibrary& library,
+    void createItems(const AudioLibraryAlbumAccess& albums,
         DisplayMode display_mode,
         AudioLibraryModel* model) const override;
     QString getId() const override;
@@ -110,7 +110,7 @@ public:
     std::unique_ptr<AudioLibraryView> clone() const override;
     QString getDisplayName() const override;
     std::vector<DisplayMode> getSupportedModes() const override;
-    void createItems(const AudioLibrary& library,
+    void createItems(const AudioLibraryAlbumAccess& albums,
         DisplayMode display_mode,
         AudioLibraryModel* model) const override;
     QString getId() const override;
@@ -129,7 +129,7 @@ public:
     std::unique_ptr<AudioLibraryView> clone() const override;
     QString getDisplayName() const override;
     std::vector<DisplayMode> getSupportedModes() const override;
-    void createItems(const AudioLibrary& library,
+    void createItems(const AudioLibraryAlbumAccess& albums,
         DisplayMode display_mode,
         AudioLibraryModel* model) const override;
     QString getId() const override;
@@ -146,7 +146,7 @@ public:
     std::unique_ptr<AudioLibraryView> clone() const override;
     QString getDisplayName() const override;
     std::vector<DisplayMode> getSupportedModes() const override;
-    void createItems(const AudioLibrary& library,
+    void createItems(const AudioLibraryAlbumAccess& albums,
         DisplayMode display_mode,
         AudioLibraryModel* model) const override;
     QString getId() const override;
@@ -162,7 +162,7 @@ public:
     std::unique_ptr<AudioLibraryView> clone() const override;
     QString getDisplayName() const override;
     std::vector<DisplayMode> getSupportedModes() const override;
-    void createItems(const AudioLibrary& library,
+    void createItems(const AudioLibraryAlbumAccess& albums,
         DisplayMode display_mode,
         AudioLibraryModel* model) const override;
     QString getId() const override;
@@ -181,10 +181,10 @@ public:
     std::unique_ptr<AudioLibraryView> clone() const override;
     QString getDisplayName() const override;
     std::vector<DisplayMode> getSupportedModes() const override;
-    void createItems(const AudioLibrary& library,
+    void createItems(const AudioLibraryAlbumAccess& albums,
         DisplayMode display_mode,
         AudioLibraryModel* model) const override;
-    void resolveToTracks(const AudioLibrary& library, std::vector<const AudioLibraryTrack*>& tracks) const override;
+    void resolveToTracks(const AudioLibraryAlbumAccess& albums, std::vector<const AudioLibraryTrack*>& tracks) const override;
     const ResolveToTracksIF* getResolveToTracksIF() const override;
     QString getId() const override;
 
@@ -200,10 +200,10 @@ public:
     std::unique_ptr<AudioLibraryView> clone() const override;
     QString getDisplayName() const override;
     std::vector<DisplayMode> getSupportedModes() const override;
-    void createItems(const AudioLibrary& library,
+    void createItems(const AudioLibraryAlbumAccess& albums,
         DisplayMode display_mode,
         AudioLibraryModel* model) const override;
-    void resolveToTracks(const AudioLibrary& library, std::vector<const AudioLibraryTrack*>& tracks) const override;
+    void resolveToTracks(const AudioLibraryAlbumAccess& albums, std::vector<const AudioLibraryTrack*>& tracks) const override;
     const ResolveToTracksIF* getResolveToTracksIF() const override;
     QString getId() const override;
 
@@ -219,10 +219,10 @@ public:
     std::unique_ptr<AudioLibraryView> clone() const override;
     QString getDisplayName() const override;
     std::vector<DisplayMode> getSupportedModes() const override;
-    void createItems(const AudioLibrary& library,
+    void createItems(const AudioLibraryAlbumAccess& albums,
         DisplayMode display_mode,
         AudioLibraryModel* model) const override;
-    void resolveToTracks(const AudioLibrary& library, std::vector<const AudioLibraryTrack*>& tracks) const override;
+    void resolveToTracks(const AudioLibraryAlbumAccess& albums, std::vector<const AudioLibraryTrack*>& tracks) const override;
     const ResolveToTracksIF* getResolveToTracksIF() const override;
     QString getId() const override;
 
@@ -238,10 +238,10 @@ public:
     std::unique_ptr<AudioLibraryView> clone() const override;
     QString getDisplayName() const override;
     std::vector<DisplayMode> getSupportedModes() const override;
-    void createItems(const AudioLibrary& library,
+    void createItems(const AudioLibraryAlbumAccess& albums,
         DisplayMode display_mode,
         AudioLibraryModel* model) const override;
-    void resolveToTracks(const AudioLibrary& library, std::vector<const AudioLibraryTrack*>& tracks) const override;
+    void resolveToTracks(const AudioLibraryAlbumAccess& albums, std::vector<const AudioLibraryTrack*>& tracks) const override;
     const ResolveToTracksIF* getResolveToTracksIF() const override;
     QString getId() const override;
 
@@ -255,7 +255,7 @@ public:
     std::unique_ptr<AudioLibraryView> clone() const override;
     QString getDisplayName() const override;
     std::vector<DisplayMode> getSupportedModes() const override;
-    void createItems(const AudioLibrary& library,
+    void createItems(const AudioLibraryAlbumAccess& albums,
         DisplayMode display_mode,
         AudioLibraryModel* model) const override;
     QString getId() const override;

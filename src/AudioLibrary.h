@@ -208,3 +208,19 @@ private:
     std::unordered_map<QString, std::unique_ptr<AudioLibraryTrack>> _filepath_to_track_map;
     bool _is_modified = false;
 };
+
+class AudioLibraryAlbumAccess
+{
+public:
+    using AlbumFilter = std::function<bool(const AudioLibraryAlbum*)>;
+    static bool NoFilter(const AudioLibraryAlbum*) { return true; }
+
+    AudioLibraryAlbumAccess(const AudioLibrary& library, AlbumFilter filter);
+
+    std::vector<const AudioLibraryAlbum*> getAlbums() const;
+    const AudioLibraryAlbum* getAlbum(const AudioLibraryAlbumKey& key) const;
+
+private:
+    const AudioLibrary& _library;
+    AlbumFilter _filter;
+};

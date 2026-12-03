@@ -270,6 +270,7 @@ void AudioLibrary::removeTracksWithInvalidPaths()
 std::vector<const AudioLibraryAlbum*> AudioLibrary::getAlbums() const
 {
     const auto albums = _album_map | std::views::transform([](const auto& key_and_album) { return key_and_album.second.get(); });
+
     return { albums.begin(), albums.end() };
 }
 
@@ -506,4 +507,28 @@ AudioLibraryTrack* AudioLibrary::addTrack(AudioLibraryAlbum* album,
     album->addTrack(it->second.get());
 
     return it->second.get();
+}
+
+//=============================================================================
+
+AudioLibraryAlbumAccess::AudioLibraryAlbumAccess(const AudioLibrary& library, AlbumFilter filter)
+    : _library(library)
+    , _filter(std::move(filter))
+{
+}
+
+std::vector<const AudioLibraryAlbum*> AudioLibraryAlbumAccess::getAlbums() const
+{
+    auto albums = _library.getAlbums();
+
+    std::erase_if(albums, [this](const AudioLibraryAlbum* album) { return !_filter(album); });
+
+    return albums;
+}
+
+const AudioLibraryAlbum* AudioLibraryAlbumAccess::getAlbum(const AudioLibraryAlbumKey& key) const
+{
+    const auto album = _library.getAlbum(key);
+
+    return _filter(album) ? album : nullptr;
 }

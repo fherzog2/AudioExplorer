@@ -402,7 +402,7 @@ std::vector<AudioLibraryView::DisplayMode> AudioLibraryViewAllArtists::getSuppor
     return{ DisplayMode::ARTISTS };
 }
 
-void AudioLibraryViewAllArtists::createItems(const AudioLibrary& library,
+void AudioLibraryViewAllArtists::createItems(const AudioLibraryAlbumAccess& albums,
     DisplayMode /*display_mode*/,
     AudioLibraryModel* model) const
 {
@@ -410,7 +410,7 @@ void AudioLibraryViewAllArtists::createItems(const AudioLibrary& library,
 
     std::unordered_map<QString, AudioLibraryArtistGroupData> displayed_groups;
 
-    for (const AudioLibraryAlbum* album : library.getAlbums())
+    for (const AudioLibraryAlbum* album : albums.getAlbums())
     {
         for (const AudioLibraryTrack* track : album->getTracks())
         {
@@ -471,13 +471,13 @@ std::vector<AudioLibraryView::DisplayMode> AudioLibraryViewAllAlbums::getSupport
     return{ DisplayMode::ALBUMS };
 }
 
-void AudioLibraryViewAllAlbums::createItems(const AudioLibrary& library,
+void AudioLibraryViewAllAlbums::createItems(const AudioLibraryAlbumAccess& albums,
     DisplayMode /*display_mode*/,
     AudioLibraryModel* model) const
 {
     FilterHandler filter_handler(_filter);
 
-    for (const AudioLibraryAlbum* album : library.getAlbums())
+    for (const AudioLibraryAlbum* album : albums.getAlbums())
     {
         if(filter_handler.checkText(album->getKey().getAlbum()))
             model->addAlbumItem(album);
@@ -515,13 +515,13 @@ std::vector<AudioLibraryView::DisplayMode> AudioLibraryViewAllTracks::getSupport
     return{ DisplayMode::TRACKS };
 }
 
-void AudioLibraryViewAllTracks::createItems(const AudioLibrary& library,
+void AudioLibraryViewAllTracks::createItems(const AudioLibraryAlbumAccess& albums,
     DisplayMode /*display_mode*/,
     AudioLibraryModel* model) const
 {
     FilterHandler filter_handler(_filter);
 
-    for (const AudioLibraryAlbum* album : library.getAlbums())
+    for (const AudioLibraryAlbum* album : albums.getAlbums())
     {
         for (const AudioLibraryTrack* track : album->getTracks())
         {
@@ -558,13 +558,13 @@ std::vector<AudioLibraryView::DisplayMode> AudioLibraryViewAllYears::getSupporte
     return{ DisplayMode::YEARS };
 }
 
-void AudioLibraryViewAllYears::createItems(const AudioLibrary& library,
+void AudioLibraryViewAllYears::createItems(const AudioLibraryAlbumAccess& albums,
     DisplayMode /*display_mode*/,
     AudioLibraryModel* model) const
 {
     std::unordered_map<int, AudioLibraryGroupData> displayed_groups;
 
-    for (const AudioLibraryAlbum* album : library.getAlbums())
+    for (const AudioLibraryAlbum* album : albums.getAlbums())
     {
         addAlbumToGroup(album->getKey().getYear(), album, displayed_groups);
     }
@@ -612,7 +612,7 @@ std::vector<AudioLibraryView::DisplayMode> AudioLibraryViewAllGenres::getSupport
         return { DisplayMode::GENRES, DisplayMode::ARTISTS, DisplayMode::ALBUMS };
 }
 
-void AudioLibraryViewAllGenres::createItems(const AudioLibrary& library,
+void AudioLibraryViewAllGenres::createItems(const AudioLibraryAlbumAccess& albums,
     DisplayMode display_mode,
     AudioLibraryModel* model) const
 {
@@ -622,7 +622,7 @@ void AudioLibraryViewAllGenres::createItems(const AudioLibrary& library,
     {
         std::unordered_map<QString, AudioLibraryGroupData> displayed_groups;
 
-        for (const AudioLibraryAlbum* album : library.getAlbums())
+        for (const AudioLibraryAlbum* album : albums.getAlbums())
         {
             if (filter_handler.checkText(album->getKey().getGenre()))
             {
@@ -639,7 +639,7 @@ void AudioLibraryViewAllGenres::createItems(const AudioLibrary& library,
     }
     else if (display_mode == DisplayMode::ALBUMS)
     {
-        for (const AudioLibraryAlbum* album : library.getAlbums())
+        for (const AudioLibraryAlbum* album : albums.getAlbums())
         {
             if (filter_handler.checkText(album->getKey().getGenre()))
             {
@@ -653,7 +653,7 @@ void AudioLibraryViewAllGenres::createItems(const AudioLibrary& library,
 
         std::unordered_map<QString, AudioLibraryGroupData> displayed_groups;
 
-        for (const AudioLibraryAlbum* album : library.getAlbums())
+        for (const AudioLibraryAlbum* album : albums.getAlbums())
         {
             if (filter_handler.checkText(album->getKey().getGenre()))
             {
@@ -702,11 +702,11 @@ std::vector<AudioLibraryView::DisplayMode> AudioLibraryViewArtist::getSupportedM
     return{ DisplayMode::ALBUMS, DisplayMode::TRACKS };
 }
 
-void AudioLibraryViewArtist::createItems(const AudioLibrary& library,
+void AudioLibraryViewArtist::createItems(const AudioLibraryAlbumAccess& albums,
     DisplayMode display_mode,
     AudioLibraryModel* model) const
 {
-    for (const AudioLibraryAlbum* album : library.getAlbums())
+    for (const AudioLibraryAlbum* album : albums.getAlbums())
     {
         for (const AudioLibraryTrack* track : album->getTracks())
         {
@@ -737,9 +737,9 @@ void AudioLibraryViewArtist::createItems(const AudioLibrary& library,
     }
 }
 
-void AudioLibraryViewArtist::resolveToTracks(const AudioLibrary& library, std::vector<const AudioLibraryTrack*>& tracks) const
+void AudioLibraryViewArtist::resolveToTracks(const AudioLibraryAlbumAccess& albums, std::vector<const AudioLibraryTrack*>& tracks) const
 {
-    for (const AudioLibraryAlbum* album : library.getAlbums())
+    for (const AudioLibraryAlbum* album : albums.getAlbums())
     {
         for (const AudioLibraryTrack* track : album->getTracks())
         {
@@ -784,11 +784,11 @@ std::vector<AudioLibraryView::DisplayMode> AudioLibraryViewAlbum::getSupportedMo
     return{ DisplayMode::TRACKS };
 }
 
-void AudioLibraryViewAlbum::createItems(const AudioLibrary& library,
+void AudioLibraryViewAlbum::createItems(const AudioLibraryAlbumAccess& albums,
     DisplayMode /*display_mode*/,
     AudioLibraryModel* model) const
 {
-    if (const AudioLibraryAlbum* album = library.getAlbum(_key))
+    if (const AudioLibraryAlbum* album = albums.getAlbum(_key))
     {
         for (const AudioLibraryTrack* track : album->getTracks())
         {
@@ -797,9 +797,9 @@ void AudioLibraryViewAlbum::createItems(const AudioLibrary& library,
     }
 }
 
-void AudioLibraryViewAlbum::resolveToTracks(const AudioLibrary& library, std::vector<const AudioLibraryTrack*>& tracks) const
+void AudioLibraryViewAlbum::resolveToTracks(const AudioLibraryAlbumAccess& albums, std::vector<const AudioLibraryTrack*>& tracks) const
 {
-    for (const AudioLibraryAlbum* album : library.getAlbums())
+    for (const AudioLibraryAlbum* album : albums.getAlbums())
     {
         if (album->getKey() == _key)
         {
@@ -840,11 +840,11 @@ std::vector<AudioLibraryView::DisplayMode> AudioLibraryViewYear::getSupportedMod
     return{ DisplayMode::ALBUMS, DisplayMode::TRACKS };
 }
 
-void AudioLibraryViewYear::createItems(const AudioLibrary& library,
+void AudioLibraryViewYear::createItems(const AudioLibraryAlbumAccess& albums,
     DisplayMode display_mode,
     AudioLibraryModel* model) const
 {
-    for (const AudioLibraryAlbum* album : library.getAlbums())
+    for (const AudioLibraryAlbum* album : albums.getAlbums())
     {
         if (album->getKey().getYear() == _year)
         {
@@ -853,9 +853,9 @@ void AudioLibraryViewYear::createItems(const AudioLibrary& library,
     }
 }
 
-void AudioLibraryViewYear::resolveToTracks(const AudioLibrary& library, std::vector<const AudioLibraryTrack*>& tracks) const
+void AudioLibraryViewYear::resolveToTracks(const AudioLibraryAlbumAccess& albums, std::vector<const AudioLibraryTrack*>& tracks) const
 {
-    for (const AudioLibraryAlbum* album : library.getAlbums())
+    for (const AudioLibraryAlbum* album : albums.getAlbums())
     {
         if (album->getKey().getYear() == _year)
         {
@@ -896,11 +896,11 @@ std::vector<AudioLibraryView::DisplayMode> AudioLibraryViewGenre::getSupportedMo
     return{ DisplayMode::ALBUMS, DisplayMode::TRACKS };
 }
 
-void AudioLibraryViewGenre::createItems(const AudioLibrary& library,
+void AudioLibraryViewGenre::createItems(const AudioLibraryAlbumAccess& albums,
     DisplayMode display_mode,
     AudioLibraryModel* model) const
 {
-    for (const AudioLibraryAlbum* album : library.getAlbums())
+    for (const AudioLibraryAlbum* album : albums.getAlbums())
     {
         if (album->getKey().getGenre() == _genre)
         {
@@ -909,9 +909,9 @@ void AudioLibraryViewGenre::createItems(const AudioLibrary& library,
     }
 }
 
-void AudioLibraryViewGenre::resolveToTracks(const AudioLibrary& library, std::vector<const AudioLibraryTrack*>& tracks) const
+void AudioLibraryViewGenre::resolveToTracks(const AudioLibraryAlbumAccess& albums, std::vector<const AudioLibraryTrack*>& tracks) const
 {
-    for (const AudioLibraryAlbum* album : library.getAlbums())
+    for (const AudioLibraryAlbum* album : albums.getAlbums())
     {
         if (album->getKey().getGenre() == _genre)
         {
@@ -962,14 +962,14 @@ namespace {
     };
 }
 
-void AudioLibraryViewDuplicateAlbums::createItems(const AudioLibrary& library,
+void AudioLibraryViewDuplicateAlbums::createItems(const AudioLibraryAlbumAccess& albums,
     DisplayMode /*display_mode*/,
     AudioLibraryModel* model) const
 {
     std::map<DuplicateAlbumKey, const AudioLibraryAlbum*> first_album_occurence;
     std::unordered_set<const AudioLibraryAlbum*> duplicates;
 
-    for (const AudioLibraryAlbum* album : library.getAlbums())
+    for (const AudioLibraryAlbum* album : albums.getAlbums())
     {
         auto first_occurence = first_album_occurence.insert(std::make_pair(DuplicateAlbumKey(album), album));
 

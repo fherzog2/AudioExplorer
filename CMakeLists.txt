@@ -54,6 +54,8 @@ add_library(AudioExplorer_objects OBJECT
     src/AudioLibraryModel.h
     src/AudioLibraryView.cpp
     src/AudioLibraryView.h
+    src/ChooseEnabledDirectoriesDialog.cpp
+    src/ChooseEnabledDirectoriesDialog.h
     src/DetailsPane.cpp
     src/DetailsPane.h
     src/ImageViewWindow.cpp
@@ -128,6 +130,7 @@ add_executable(tests
                test/test_AudioLibrarySaveAndLoad.cpp
                test/test_AudioLibraryTrackCleanup.cpp
                test/test_AudioLibraryViews.cpp
+               test/test_ChooseEnabledDirectories.cpp
                test/test_ThreadSafeAudioLibrary.cpp
                test/test_TrackInfo.cpp
                test/test_VisualIndexRestoration.cpp

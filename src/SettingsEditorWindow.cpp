@@ -122,7 +122,7 @@ SettingsWidgetDirPaths::SettingsWidgetDirPaths(QWidget* parent, SettingsItem<QSt
 {
     _container = new QFrame(parent);
 
-    auto* add_button = new QPushButton(QObject::tr("Add audio directory..."), _container);
+    auto* add_button = new QPushButton(QObject::tr("Add folder with audio files..."), _container);
     QObject::connect(add_button, &QPushButton::clicked, [this](){
         QString path = QFileDialog::getExistingDirectory();
         if (!path.isEmpty())

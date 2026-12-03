@@ -2,6 +2,33 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="de_DE">
 <context>
+    <name>ChooseEnabledDirectoriesDialog</name>
+    <message>
+        <source>Choose enabled folders</source>
+        <translation>Aktive Ordner wählen</translation>
+    </message>
+    <message>
+        <source>⚠️ Some previously enabled folders cannot be found anymore!</source>
+        <translation>⚠️ Einige zuvor aktivierte Ordner können nicht mehr gefunden werden!</translation>
+    </message>
+    <message>
+        <source>Pressing OK will drop previous invalid folder references.</source>
+        <translation>Ein Klick auf OK wird die ungültigen Ordnerreferenzen aufräumen.</translation>
+    </message>
+    <message>
+        <source>📁 All</source>
+        <translation>📁 Alle</translation>
+    </message>
+    <message>
+        <source>📁 %1</source>
+        <translation>📁 %1</translation>
+    </message>
+    <message>
+        <source>📁 %1, ...</source>
+        <translation>📁 %1, ...</translation>
+    </message>
+</context>
+<context>
     <name>DetailsPane</name>
     <message>
         <source>Nothing selected</source>
@@ -54,8 +81,16 @@
         <translation>Alle Dateien neuladen</translation>
     </message>
     <message>
+        <source>Choose enabled folders...</source>
+        <translation>Aktive Ordner wählen...</translation>
+    </message>
+    <message>
         <source>Select view</source>
         <translation>Ansicht auswählen</translation>
+    </message>
+    <message>
+        <source>Enable all folders</source>
+        <translation>Alle Ordner aktivieren</translation>
     </message>
     <message>
         <source>Icons</source>
@@ -278,16 +313,16 @@
         <translation>Falsch markierte Alben</translation>
     </message>
     <message>
+        <source>Add folder with audio files...</source>
+        <translation>Ordner mit Audiodateien hinzufügen...</translation>
+    </message>
+    <message>
         <source>Delete</source>
         <translation>Löschen</translation>
     </message>
     <message>
         <source>Language</source>
         <translation>Sprache</translation>
-    </message>
-    <message>
-        <source>Add audio directory...</source>
-        <translation>Audioverzeichnis hinzufügen...</translation>
     </message>
     <message>
         <source>From operating system</source>
