@@ -1156,13 +1156,21 @@ void MainWindow::enableAllDirectories()
  */
 AudioLibraryAlbumAccess::AlbumFilter MainWindow::getAlbumFilter() const
 {
-    const QStringList enabled_audio_dir_paths = _settings.enabled_audio_dir_paths.getValue();
+    if (_settings.audio_dir_paths.getValue() == _settings.enabled_audio_dir_paths.getValue())
+        return AudioLibraryAlbumAccess::NoFilter;
+
+    QStringList enabled_audio_dir_paths;
+    for (const QString& dir : _settings.enabled_audio_dir_paths.getValue())
+        enabled_audio_dir_paths << QDir::cleanPath(dir);
 
     return [enabled_audio_dir_paths](const AudioLibraryAlbum* album) {
         for (const auto track : album->getTracks())
+        {
+            const QString filepath = QDir::cleanPath(track->getFilepath());
             for (const QString& dir : enabled_audio_dir_paths)
-                if (track->getFilepath().startsWith(dir))
+                if (filepath.startsWith(dir))
                     return true;
+        }
 
         return false;
     };
