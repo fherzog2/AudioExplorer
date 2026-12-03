@@ -313,16 +313,16 @@
         <translation>Falsch markierte Alben</translation>
     </message>
     <message>
+        <source>Add folder with audio files...</source>
+        <translation>Ordner mit Audiodateien hinzufügen...</translation>
+    </message>
+    <message>
         <source>Delete</source>
         <translation>Löschen</translation>
     </message>
     <message>
         <source>Language</source>
         <translation>Sprache</translation>
-    </message>
-    <message>
-        <source>Add audio directory...</source>
-        <translation>Audioverzeichnis hinzufügen...</translation>
     </message>
     <message>
         <source>From operating system</source>
