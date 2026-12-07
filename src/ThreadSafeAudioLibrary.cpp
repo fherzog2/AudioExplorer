@@ -4,36 +4,6 @@
 
 #include <QtCore/qsavefile.h>
 
-namespace {
-    template<class FUNC>
-    void forEachFileInDirectory(const QString& dirpath, FUNC func)
-    {
-        std::vector<QString> queue;
-        queue.push_back(dirpath);
-
-        while (!queue.empty())
-        {
-            QString current_dir = queue.front();
-            queue.erase(queue.begin());
-
-            QDir dir(current_dir);
-
-            QStringList subdirs = dir.entryList(QDir::AllDirs | QDir::NoDotAndDotDot);
-            for (const QString& subdir : subdirs)
-                queue.push_back(current_dir + "/" + subdir);
-
-            QFileInfoList files = dir.entryInfoList(QDir::Files | QDir::NoDotAndDotDot);
-            for (const QFileInfo& file : files)
-            {
-                if (!func(file))
-                    return;
-            }
-        }
-    }
-} // namespace
-
-//=============================================================================
-
 ThreadSafeAudioLibrary::LibraryAccessor::LibraryAccessor(ThreadSafeAudioLibrary& data)
     : _lock(data._library_spin_lock)
     , _library(data._library)
@@ -196,12 +166,13 @@ void AudioFilesLoader::threadLoadAudioFiles(std::stop_token stop_token, const QS
 
     for (const QString& dirpath : audio_dir_paths)
     {
-        forEachFileInDirectory(dirpath, [this, stop_token, &files_loaded, &files_in_cache, &visited_audio_files](const QFileInfo& file) {
+        for (const auto& file : QDirListing(dirpath, QDirListing::IteratorFlag::FilesOnly|QDirListing::IteratorFlag::IncludeHidden|QDirListing::IteratorFlag::Recursive))
+        {
             if (stop_token.stop_requested())
-                return false; // stop iteration
+                break; // stop iteration
 
             const QString filepath = file.filePath();
-            const QDateTime last_modified = file.lastModified();
+            const QDateTime last_modified = file.lastModified(QTimeZone::LocalTime);
 
             {
                 ThreadSafeAudioLibrary::LibraryAccessor acc(_library);
@@ -212,7 +183,7 @@ void AudioFilesLoader::threadLoadAudioFiles(std::stop_token stop_token, const QS
                         ++files_in_cache;
                         visited_audio_files.insert(filepath);
                         libraryLoadProgressed(files_loaded, files_in_cache);
-                        return true; // nothing to do
+                        continue; // nothing to do
                     }
             }
 
@@ -229,8 +200,7 @@ void AudioFilesLoader::threadLoadAudioFiles(std::stop_token stop_token, const QS
                 visited_audio_files.insert(filepath);
                 libraryLoadProgressed(files_loaded, files_in_cache);
             }
-            return true;
-            });
+        };
     }
 
     if (!stop_token.stop_requested())
