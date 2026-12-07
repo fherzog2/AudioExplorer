@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "gtest/gtest.h"
 #include "ChooseEnabledDirectoriesDialog.h"
+#include "tools.h"
 
 #include <filesystem>
 #include <QApplication>
@@ -15,10 +16,7 @@ public:
 
     void SetUp() override
     {
-        static int argc = 1;
-        static char arg0[] = "test";
-        static char* argv[] = { arg0, nullptr };
-        app = std::make_unique<QApplication>(argc, argv);
+        app = makeApplication();
 
         temp_dir = std::make_unique<QTemporaryDir>();
         ASSERT_TRUE(temp_dir->isValid());

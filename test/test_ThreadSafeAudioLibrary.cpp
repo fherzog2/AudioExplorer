@@ -2,16 +2,13 @@
 #include "gtest/gtest.h"
 
 #include <ranges>
-#include <QtWidgets/qapplication.h>
 
 #include <ThreadSafeAudioLibrary.h>
 #include "tools.h"
 
 TEST(AudioExplorer, ThreadSafeAudioLibrary_LoadTestFiles)
 {
-    int argc = 1;
-    char* argv = const_cast<char*>("");
-    QApplication app(argc, &argv);
+    auto app = makeApplication();
 
     ThreadSafeAudioLibrary library;
     library.setCacheLocation(QString());
@@ -33,9 +30,7 @@ TEST(AudioExplorer, ThreadSafeAudioLibrary_LoadTestFiles)
 
 TEST(AudioExplorer, ThreadSafeAudioLibrary_SimultaneousReadWrite)
 {
-    int argc = 0;
-    char** argv = {};
-    QApplication app(argc, argv);
+    auto app = makeApplication();
 
     ThreadSafeAudioLibrary library;
 

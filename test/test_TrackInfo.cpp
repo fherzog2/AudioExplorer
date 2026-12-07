@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "gtest/gtest.h"
 
-#include <QtCore/qcoreapplication.h>
-
 #include <AudioLibrary.h>
 #include "tools.h"
 
@@ -29,9 +27,7 @@ void readAndAssertTrackInfo(const QString& audio_filepath, const QString& cover_
 
 TEST(AudioExplorer, TrackInfo)
 {
-    int argc = 1;
-    char* argv = const_cast<char*>("");
-    QCoreApplication app(argc, &argv);
+    auto app = makeApplication();
 
     QString original_cover_filepath = "test_data/gradient.jpg";
     readAndAssertTrackInfo("test_data/noise.mp3", original_cover_filepath);

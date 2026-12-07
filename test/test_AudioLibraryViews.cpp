@@ -2,7 +2,6 @@
 #include "gtest/gtest.h"
 
 #include <QtGui/qstandarditemmodel.h>
-#include <QtWidgets/qapplication.h>
 
 #include <AudioLibrary.h>
 #include <AudioLibraryModel.h>
@@ -110,9 +109,7 @@ void AlbumCreator::addTrack(QString title, int min, int sec)
 
 TEST(AudioExplorer, AudioLibraryViews)
 {
-    int argc = 1;
-    char* argv = const_cast<char*>("");
-    QApplication app(argc, &argv);
+    auto app = makeApplication();
 
     // pin the locale, because the reference data depends on it
 

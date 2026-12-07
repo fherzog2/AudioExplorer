@@ -2,6 +2,7 @@
 #pragma once
 
 #include <ranges>
+#include <QApplication>
 #include <AudioLibrary.h>
 #include <TrackInfoReader.h>
 
@@ -11,6 +12,14 @@ inline void PrintTo(const QString& str, ::std::ostream* os)
 }
 
 namespace {
+
+    [[maybe_unused]] std::unique_ptr<QApplication> makeApplication()
+    {
+        static int argc = 1;
+        static char arg0[] = "test";
+        static char* argv[] = { arg0 };
+        return std::make_unique<QApplication>(argc, argv);
+    }
 
     [[maybe_unused]] TrackInfo createTrackInfo(QString artist,
         QString album_artist,

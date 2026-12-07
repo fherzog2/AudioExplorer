@@ -2,7 +2,6 @@
 #include "gtest/gtest.h"
 
 #include <QtGui/qstandarditemmodel.h>
-#include <QtWidgets/qapplication.h>
 #include <QtWidgets/qheaderview.h>
 
 #include "tools.h"
@@ -42,9 +41,7 @@ bool test_VisualIndexRestorationImpStep(const std::vector<std::pair<int, int>>& 
 
 TEST(AudioExplorer, VisualIndexRestoration)
 {
-    int argc = 1;
-    char* argv = const_cast<char*>("");
-    QApplication app(argc, &argv);
+    auto app = makeApplication();
 
     EXPECT_TRUE(test_VisualIndexRestorationImpStep({ {0, 0},{ 1, 1 },{ 2, 2 },{ 3, 3 } }));
 

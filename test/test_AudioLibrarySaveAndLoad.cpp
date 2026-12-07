@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #include "gtest/gtest.h"
 
-#include <QtCore/qcoreapplication.h>
 #include <QtCore/qbuffer.h>
 
 #include <AudioLibrary.h>
@@ -9,9 +8,7 @@
 
 TEST(AudioExplorer, AudioLibrarySaveAndLoad)
 {
-    int argc = 1;
-    char* argv = const_cast<char*>("");
-    QCoreApplication app(argc, &argv);
+    auto app = makeApplication();
 
     AudioLibrary lib;
 
