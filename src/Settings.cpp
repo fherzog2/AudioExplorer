@@ -9,7 +9,7 @@
 SettingsAdapter::SettingsAdapter()
 {
     QSettings settings(QSettings::IniFormat, QSettings::UserScope, QCoreApplication::applicationName());
-    for (const QString& key : settings.allKeys())
+    for (const auto keys = settings.allKeys(); const QString& key : keys)
         _data[key] = settings.value(key);
 }
 

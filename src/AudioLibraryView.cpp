@@ -95,7 +95,8 @@ namespace {
 
     FilterHandler::FilterHandler(const QString& filter)
     {
-        for (const QString& word : filter.split(' ', Qt::SkipEmptyParts))
+        for (const auto words = filter.split(' ', Qt::SkipEmptyParts);
+             const QString& word : words)
         {
             if (word.startsWith('!'))
             {
@@ -442,7 +443,7 @@ void AudioLibraryViewAllArtists::createItems(const AudioLibraryAlbumAccess& albu
 
 QString AudioLibraryViewAllArtists::getId() const
 {
-    return QString("%1, %2").arg(getBaseId()).arg(_filter);
+    return QString("%1, %2").arg(getBaseId(), _filter);
 }
 
 QString AudioLibraryViewAllArtists::getBaseId()
@@ -486,7 +487,7 @@ void AudioLibraryViewAllAlbums::createItems(const AudioLibraryAlbumAccess& album
 
 QString AudioLibraryViewAllAlbums::getId() const
 {
-    return QString("%1, %2").arg(getBaseId()).arg(_filter);
+    return QString("%1, %2").arg(getBaseId(), _filter);
 }
 
 QString AudioLibraryViewAllAlbums::getBaseId()
@@ -533,7 +534,7 @@ void AudioLibraryViewAllTracks::createItems(const AudioLibraryAlbumAccess& album
 
 QString AudioLibraryViewAllTracks::getId() const
 {
-    return QString("%1, %2").arg(getBaseId()).arg(_filter);
+    return QString("%1, %2").arg(getBaseId(), _filter);
 }
 
 QString AudioLibraryViewAllTracks::getBaseId()
@@ -672,7 +673,7 @@ void AudioLibraryViewAllGenres::createItems(const AudioLibraryAlbumAccess& album
 
 QString AudioLibraryViewAllGenres::getId() const
 {
-    return QString("%1, %2").arg(getBaseId()).arg(_filter);
+    return QString("%1, %2").arg(getBaseId(), _filter);
 }
 
 QString AudioLibraryViewAllGenres::getBaseId()

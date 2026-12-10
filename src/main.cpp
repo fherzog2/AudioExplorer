@@ -56,7 +56,8 @@ QString TranslationManager::getSupportedSystemLanguage() const
 {
     // try each UI language
 
-    for (const QString& ui_lang : QLocale().uiLanguages())
+    for (const auto ui_languages = QLocale().uiLanguages();
+         const QString& ui_lang : ui_languages)
     {
         if (ui_lang.size() >= 2)
         {

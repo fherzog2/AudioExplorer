@@ -86,7 +86,7 @@ std::vector<QString> DirectoryListView::getPathsFromDropEvent(QDropEvent* event)
 
     if (const QMimeData* mime = event->mimeData())
     {
-        for (const auto& url : mime->urls())
+        for (const auto urls = mime->urls(); const auto& url : urls)
         {
             const QString path = url.toLocalFile();
             if (!path.isEmpty() && QFileInfo(path).isDir())
@@ -123,7 +123,7 @@ SettingsWidgetDirPaths::SettingsWidgetDirPaths(QWidget* parent, SettingsItem<QSt
     _container = new QFrame(parent);
 
     auto* add_button = new QPushButton(QObject::tr("Add folder with audio files..."), _container);
-    QObject::connect(add_button, &QPushButton::clicked, [this](){
+    QObject::connect(add_button, &QPushButton::clicked, add_button, [this](){
         QString path = QFileDialog::getExistingDirectory();
         if (!path.isEmpty())
             addPath(path);
@@ -131,7 +131,7 @@ SettingsWidgetDirPaths::SettingsWidgetDirPaths(QWidget* parent, SettingsItem<QSt
 
     _model = new QStandardItemModel();
 
-    for (const QString& path : item.getValue())
+    for (const auto paths = item.getValue(); const QString& path : paths)
     {
         addPath(path);
     }
@@ -141,14 +141,14 @@ SettingsWidgetDirPaths::SettingsWidgetDirPaths(QWidget* parent, SettingsItem<QSt
     _list->setContextMenuPolicy(Qt::CustomContextMenu);
     _list->setSelectionMode(QListView::ExtendedSelection);
     _list->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    QObject::connect(_list, &QWidget::customContextMenuRequested, [this](const QPoint& pos){
+    QObject::connect(_list, &QWidget::customContextMenuRequested, _list, [this](const QPoint& pos){
         QModelIndex index = _list->indexAt(pos);
         if (!index.isValid())
             return;
 
         QMenu menu;
         QAction* delete_action = menu.addAction(QObject::tr("Delete"));
-        QObject::connect(delete_action, &QAction::triggered, [this](){
+        QObject::connect(delete_action, &QAction::triggered, delete_action, [this](){
             deleteSelectedRows();
         });
         menu.exec(_list->mapToGlobal(pos));
@@ -156,7 +156,7 @@ SettingsWidgetDirPaths::SettingsWidgetDirPaths(QWidget* parent, SettingsItem<QSt
 
     auto delete_shortcut = new QShortcut(Qt::Key_Delete, _list);
     delete_shortcut->setContext(Qt::WidgetShortcut);
-    QObject::connect(delete_shortcut, &QShortcut::activated, [this](){
+    QObject::connect(delete_shortcut, &QShortcut::activated, delete_shortcut, [this](){
         deleteSelectedRows();
     });
 
@@ -200,7 +200,8 @@ void SettingsWidgetDirPaths::deleteSelectedRows() const
     // highest rows first for safe deletion
     std::set<int, std::greater<>> rows;
 
-    for (const QModelIndex& selected : _list->selectionModel()->selectedIndexes())
+    for (const auto selected_indexes = _list->selectionModel()->selectedIndexes();
+         const QModelIndex& selected : selected_indexes)
         rows.insert(selected.row());
 
     for (int row : rows)
