@@ -242,7 +242,7 @@ void AudioLibraryModelImpl::sort(int column, Qt::SortOrder order)
         return;
 
     QList<QPersistentModelIndex> parents;
-    layoutAboutToBeChanged(parents, QAbstractItemModel::VerticalSortHint);
+    Q_EMIT layoutAboutToBeChanged(parents, QAbstractItemModel::VerticalSortHint);
 
     // sort
 
@@ -289,7 +289,7 @@ void AudioLibraryModelImpl::sort(int column, Qt::SortOrder order)
 
     // done
 
-    layoutChanged(parents, QAbstractItemModel::VerticalSortHint);
+    Q_EMIT layoutChanged(parents, QAbstractItemModel::VerticalSortHint);
 }
 
 AudioLibraryModelImpl::Row* AudioLibraryModelImpl::createRow(const QUuid& id)
@@ -381,7 +381,7 @@ void AudioLibraryModelImpl::updateDecoration(const QModelIndex& index)
         if (row_data->decoration->load())
         {
             const QModelIndex i = this->index(row, AudioLibraryView::ZERO);
-            dataChanged(i, i);
+            Q_EMIT dataChanged(i, i);
         }
     }
 }
@@ -422,7 +422,7 @@ void AudioLibraryModelImpl::loadRequestedDecorations()
             row->decoration_load_state = LoadState::Done;
 
             const QModelIndex i = index(row->index, AudioLibraryView::ZERO);
-            dataChanged(i, i);
+            Q_EMIT dataChanged(i, i);
         }
     }
 }
@@ -473,7 +473,7 @@ void AudioLibraryModel::addItemInternal(const QUuid& id,
 
     row->view = view_factory();
 
-    _item_model->dataChanged(_item_model->index(row->index, 0), _item_model->index(row->index, AudioLibraryView::NUMBER_OF_COLUMNS - 1));
+    Q_EMIT _item_model->dataChanged(_item_model->index(row->index, 0), _item_model->index(row->index, AudioLibraryView::NUMBER_OF_COLUMNS - 1));
 }
 
 void AudioLibraryModel::addGroupItem(const QString& name, const AudioLibraryAlbum* showcase_album, int number_of_albums, int number_of_tracks, const std::function<std::unique_ptr<AudioLibraryView>()>& view_factory)

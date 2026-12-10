@@ -658,7 +658,7 @@ bool MainWindow::eventFilter(QObject* watched, QEvent* event)
                 _drag_start_pos = me->pos();
                 _dragged_indexes.clear();
 
-                QModelIndexList selected_indexes = view->selectionModel()->selectedIndexes();
+                const QModelIndexList selected_indexes = view->selectionModel()->selectedIndexes();
                 if (selected_indexes.indexOf(mouse_index) < 0)
                 {
                     _dragged_indexes.push_back(mouse_index);
@@ -748,7 +748,7 @@ void MainWindow::onEditPreferences()
         scanAudioDirs();
     }
 
-    checkLanguageChanged();
+    Q_EMIT checkLanguageChanged();
 }
 
 void MainWindow::onShowFindWidget()
@@ -786,7 +786,7 @@ void MainWindow::onFindNext()
     {
         int start_row = 0;
 
-        QModelIndexList selected_indexes = view->selectionModel()->selectedIndexes();
+        const QModelIndexList selected_indexes = view->selectionModel()->selectedIndexes();
 
         for (const QModelIndex& index : selected_indexes)
         {
@@ -827,9 +827,9 @@ void MainWindow::onAbout()
 
     const QString version_info = [hash = hash.left(12), date_str](){
         if (getGitHasUncommittedChanges())
-            return tr("Version: %1 (modified), %2").arg(hash).arg(date_str);
+            return tr("Version: %1 (modified), %2").arg(hash, date_str);
 
-        return tr("Version: %1, %2").arg(hash).arg(date_str);
+        return tr("Version: %1, %2").arg(hash, date_str);
     }();
 
     QDialog dialog(this);
@@ -978,7 +978,7 @@ void MainWindow::onTableHeaderSectionClicked()
 {
     // keep the selection visible while re-sorting the table
 
-    QModelIndexList selection = _table->selectionModel()->selectedIndexes();
+    const QModelIndexList selection = _table->selectionModel()->selectedIndexes();
 
     QModelIndex first_selected;
 
@@ -1011,7 +1011,7 @@ void MainWindow::onTableHeaderContextMenu(const QPoint& pos)
     if (clicked_index != -1 && clicked_index != AudioLibraryView::ZERO)
     {
         QAction* action = menu.addAction(tr("Hide"));
-        connect(action, &QAction::triggered, [this, clicked_index](){
+        connect(action, &QAction::triggered, action, [this, clicked_index](){
             _table->setColumnHidden(clicked_index, true);
 
             _hidden_columns.insert(static_cast<AudioLibraryView::Column>(clicked_index));
@@ -1046,7 +1046,7 @@ void MainWindow::onTableHeaderContextMenu(const QPoint& pos)
         QAction* action = menu.addAction(name);
         action->setCheckable(true);
         action->setChecked(!column_hidden);
-        connect(action, &QAction::triggered, [this, column, column_hidden, pos]() {
+        connect(action, &QAction::triggered, action, [this, column, column_hidden, pos]() {
             _table->setColumnHidden(column, !column_hidden);
 
             if (column_hidden)
@@ -1130,7 +1130,8 @@ void MainWindow::chooseEnabledDirectories()
 {
     ChooseEnabledDirectoriesDialog dialog(this);
 
-    for (const auto& path : _settings.audio_dir_paths.getValue())
+    for (const auto paths = _settings.audio_dir_paths.getValue();
+         const auto& path : paths)
         dialog.addRoot(path);
 
     dialog.setEnabledDirs(_settings.enabled_audio_dir_paths.getValue());
@@ -1160,7 +1161,8 @@ AudioLibraryAlbumAccess::AlbumFilter MainWindow::getAlbumFilter() const
         return AudioLibraryAlbumAccess::NoFilter;
 
     QStringList enabled_audio_dir_paths;
-    for (const QString& dir : _settings.enabled_audio_dir_paths.getValue())
+    for (const auto paths = _settings.enabled_audio_dir_paths.getValue();
+         const QString& dir : paths)
         enabled_audio_dir_paths << QDir::cleanPath(dir);
 
     return [enabled_audio_dir_paths](const AudioLibraryAlbum* album) {
@@ -1540,7 +1542,7 @@ void MainWindow::contextMenuEventForView(QAbstractItemView* view, QContextMenuEv
     QModelIndex mouse_index = view->indexAt(event->pos());
     if (mouse_index.isValid())
     {
-        QModelIndexList selected_indexes = view->selectionModel()->selectedIndexes();
+        const QModelIndexList selected_indexes = view->selectionModel()->selectedIndexes();
         std::unordered_set<int> rows;
 
         for (const QModelIndex& selected_index : selected_indexes)
@@ -1650,7 +1652,7 @@ void MainWindow::contextMenuEventForView(QAbstractItemView* view, QContextMenuEv
                 if (!_model->isDefaultIcon(icon) &&
                     !icon.availableSizes().empty())
                 {
-                    QPixmap pixmap = icon.pixmap(icon.availableSizes().front());
+                    QPixmap pixmap = icon.pixmap(icon.availableSizes().constFirst());
 
                     QAction* action = menu.addAction(tr("View coverart"));
 
@@ -1741,7 +1743,7 @@ std::unique_ptr<ViewRestoreData> MainWindow::saveViewSettings() const
 
     // save selection
 
-    QModelIndexList selected_indexes = qobject_cast<QAbstractItemView*>(_view_stack->currentWidget())->selectionModel()->selectedIndexes();
+    const QModelIndexList selected_indexes = qobject_cast<QAbstractItemView*>(_view_stack->currentWidget())->selectionModel()->selectedIndexes();
 
     QModelIndex first_index;
     bool multiple_rows_selected = false;

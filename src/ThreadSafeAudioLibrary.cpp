@@ -142,7 +142,7 @@ void AudioFilesLoader::loadFromCache(const QString& cache_location)
         ++album_counter;
 
         if ((album_counter % 10) == 0)
-            libraryCacheLoading();
+            Q_EMIT libraryCacheLoading();
     }
 }
 
@@ -159,7 +159,7 @@ void AudioFilesLoader::threadLoadAudioFiles(std::stop_token stop_token, const QS
     {
         loadFromCache(cache_location);
         _library.setFinishedLoadingFromCache();
-        libraryCacheLoading();
+        Q_EMIT libraryCacheLoading();
     }
 
     std::unordered_set<QString> visited_audio_files;
@@ -182,7 +182,7 @@ void AudioFilesLoader::threadLoadAudioFiles(std::stop_token stop_token, const QS
                     {
                         ++files_in_cache;
                         visited_audio_files.insert(filepath);
-                        libraryLoadProgressed(files_loaded, files_in_cache);
+                        Q_EMIT libraryLoadProgressed(files_loaded, files_in_cache);
                         continue; // nothing to do
                     }
             }
@@ -198,7 +198,7 @@ void AudioFilesLoader::threadLoadAudioFiles(std::stop_token stop_token, const QS
 
                 ++files_loaded;
                 visited_audio_files.insert(filepath);
-                libraryLoadProgressed(files_loaded, files_in_cache);
+                Q_EMIT libraryLoadProgressed(files_loaded, files_in_cache);
             }
         };
     }
@@ -213,5 +213,5 @@ void AudioFilesLoader::threadLoadAudioFiles(std::stop_token stop_token, const QS
     auto end_time = std::chrono::system_clock::now();
     auto millis = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time);
 
-    libraryLoadFinished(files_loaded, files_in_cache, float(millis.count()) / 1000.0f);
+    Q_EMIT libraryLoadFinished(files_loaded, files_in_cache, float(millis.count()) / 1000.0f);
 }
