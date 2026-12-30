@@ -123,6 +123,7 @@ add_executable(tests
                test/test_AudioLibrarySaveAndLoad.cpp
                test/test_AudioLibraryTrackCleanup.cpp
                test/test_AudioLibraryViews.cpp
+               test/test_Breadcrumbs.cpp
                test/test_ChooseEnabledDirectories.cpp
                test/test_History.cpp
                test/test_ThreadSafeAudioLibrary.cpp
