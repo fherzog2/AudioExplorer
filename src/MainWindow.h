@@ -14,6 +14,7 @@
 #include <QtWidgets/qtableview.h>
 #include <QtWidgets/qstackedwidget.h>
 #include <QtWidgets/QToolBar>
+#include <QtWidgets/QGroupBox>
 
 #include "Settings.h"
 #include "AudioLibrary.h"
@@ -21,18 +22,6 @@
 #include "AudioLibraryModel.h"
 #include "DetailsPane.h"
 #include "ThreadSafeAudioLibrary.h"
-
-/**
-* For managing a QObject with std::unique_ptr
-*/
-struct LateDeleter
-{
-    void operator()(QObject* object) const
-    {
-        if(object)
-            object->deleteLater();
-    }
-};
 
 class ViewSelector : public QFrame
 {
@@ -98,6 +87,25 @@ private:
     size_t _current_item = 0;
 };
 
+class BreadcrumbWidget : public QGroupBox
+{
+    Q_OBJECT
+
+public:
+    BreadcrumbWidget(QWidget* parent);
+
+    void setButtonTexts(const std::vector<QString>& texts);
+    std::vector<QString> getButtonTexts() const;
+    size_t getButtonCount() const;
+
+Q_SIGNALS:
+    void buttonClicked(size_t index);
+
+private:
+    QHBoxLayout* _hbox = nullptr;
+    std::vector<QPushButton*> _buttons;
+};
+
 class MainWindow : public QFrame
 {
     Q_OBJECT
@@ -123,7 +131,6 @@ private:
     void onLibraryLoadProgressed(int files_loaded, int files_in_cache);
     void onLibraryLoadFinished(int files_loaded, int files_in_cache, float duration_sec);
     void onShowDuplicateAlbums();
-    void onBreadCrumbClicked();
     void onHistoryBack();
     void onHistoryForward();
     void onDisplayModeChanged(AudioLibraryView::DisplayMode display_mode);
@@ -151,7 +158,7 @@ private:
 
     void updateAfterHistoryChange();
     void addBreadCrumb(std::unique_ptr<AudioLibraryView> view);
-    void restoreBreadCrumb(QObject* object);
+    void restoreBreadCrumb(size_t index);
     bool findBreadcrumbId(const QString& id) const;
 
     void contextMenuEventForView(QAbstractItemView* view, QContextMenuEvent* event);
@@ -197,8 +204,7 @@ private:
     QAction* _history_back_action = nullptr;
     QAction* _history_forward_action = nullptr;
 
-    QHBoxLayout* _breadcrumb_layout = nullptr;
-    std::vector<std::unique_ptr<QObject, LateDeleter>> _breadcrumb_buttons;
+    BreadcrumbWidget* _breadcrumb_widget = nullptr;
 
     std::vector<std::pair<QAction*, AudioLibraryView::DisplayMode>> _display_mode_actions;
     QAction* _separator_display_modes_view_types = nullptr;

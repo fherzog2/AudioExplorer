@@ -352,6 +352,58 @@ void History::forward()
 
 //=============================================================================
 
+BreadcrumbWidget::BreadcrumbWidget(QWidget* parent)
+    : QGroupBox(parent)
+{
+    _hbox = new QHBoxLayout(this);
+    _hbox->addStretch();
+}
+
+void BreadcrumbWidget::setButtonTexts(const std::vector<QString>& texts)
+{
+    // drop unneeded buttons
+
+    while(_buttons.size() > texts.size())
+    {
+        _buttons.back()->hide();
+        _buttons.back()->deleteLater();
+        _buttons.pop_back();
+    }
+
+    // append new buttons if necessary, before the "stretch" item
+
+    while(_buttons.size() < texts.size())
+    {
+        auto button = new QPushButton(this);
+        _buttons.push_back(button);
+        _hbox->insertWidget(_hbox->count() - 1, button);
+
+        connect(button, &QPushButton::clicked, this, [this, i = _buttons.size() - 1](){ Q_EMIT buttonClicked(i); });
+    }
+
+    // set text
+
+    for (const auto& [button, text] : std::views::zip(_buttons, texts))
+    {
+        button->setText(text);
+    }
+}
+
+std::vector<QString> BreadcrumbWidget::getButtonTexts() const
+{
+    std::vector<QString> texts;
+    for (auto button : _buttons)
+        texts.push_back(button->text());
+    return texts;
+}
+
+size_t BreadcrumbWidget::getButtonCount() const
+{
+    return _buttons.size();
+}
+
+//=============================================================================
+
 class ContainingFolderOpener
 {
 public:
@@ -555,11 +607,13 @@ MainWindow::MainWindow(Settings& settings, ThreadSafeAudioLibrary& library, Audi
 
     // breadcrumbs
 
+    _breadcrumb_widget = new BreadcrumbWidget(this);
+    connect(_breadcrumb_widget, &BreadcrumbWidget::buttonClicked, this, &MainWindow::restoreBreadCrumb);
+
     auto* breadcrumb_layout_wrapper = new QHBoxLayout();
-    _breadcrumb_layout = new QHBoxLayout();
     breadcrumb_layout_wrapper->addWidget(view_selector_popup_button);
     breadcrumb_layout_wrapper->addWidget(_enabled_dirs_button);
-    breadcrumb_layout_wrapper->addLayout(_breadcrumb_layout);
+    breadcrumb_layout_wrapper->addWidget(_breadcrumb_widget, 1);
     breadcrumb_layout_wrapper->addStretch();
     breadcrumb_layout_wrapper->addWidget(_toolbar);
 
@@ -645,34 +699,37 @@ bool MainWindow::eventFilter(QObject* watched, QEvent* event)
                 onHistoryBack();
                 return true;
             }
-            else if (me->button() == Qt::MouseButton::ForwardButton)
+            if (me->button() == Qt::MouseButton::ForwardButton)
             {
                 onHistoryForward();
                 return true;
             }
 
-            const QModelIndex mouse_index = view->indexAt(me->pos());
-            if (mouse_index.isValid())
+            if (me->button() == Qt::LeftButton)
             {
-                _is_dragging = true;
-                _drag_start_pos = me->pos();
-                _dragged_indexes.clear();
-
-                const QModelIndexList selected_indexes = view->selectionModel()->selectedIndexes();
-                if (selected_indexes.indexOf(mouse_index) < 0)
+                const QModelIndex mouse_index = view->indexAt(me->pos());
+                if (mouse_index.isValid())
                 {
-                    _dragged_indexes.push_back(mouse_index);
-                }
-                else
-                {
-                    std::unordered_set<int> rows;
+                    _is_dragging = true;
+                    _drag_start_pos = me->pos();
+                    _dragged_indexes.clear();
 
-                    for (const QModelIndex& selected_index : selected_indexes)
+                    const QModelIndexList selected_indexes = view->selectionModel()->selectedIndexes();
+                    if (selected_indexes.indexOf(mouse_index) < 0)
                     {
-                        auto insert_result = rows.insert(selected_index.row());
-                        if (insert_result.second)
+                        _dragged_indexes.push_back(mouse_index);
+                    }
+                    else
+                    {
+                        std::unordered_set<int> rows;
+
+                        for (const QModelIndex& selected_index : selected_indexes)
                         {
-                            _dragged_indexes.push_back(selected_index);
+                            auto insert_result = rows.insert(selected_index.row());
+                            if (insert_result.second)
+                            {
+                                _dragged_indexes.push_back(selected_index);
+                            }
                         }
                     }
                 }
@@ -681,10 +738,16 @@ bool MainWindow::eventFilter(QObject* watched, QEvent* event)
             break;
         }
         case QEvent::MouseButtonRelease:
-            _is_dragging = false;
-            _drag_start_pos = QPoint();
-            _dragged_indexes.clear();
+        {
+            auto* me = static_cast<QMouseEvent*>(event);
+            if (me->button() == Qt::LeftButton)
+            {
+                _is_dragging = false;
+                _drag_start_pos = QPoint();
+                _dragged_indexes.clear();
+            }
             break;
+        }
         case QEvent::MouseMove:
             if (_is_dragging)
             {
@@ -699,6 +762,10 @@ bool MainWindow::eventFilter(QObject* watched, QEvent* event)
                         });
                     }
 
+                    _is_dragging = false;
+                    _drag_start_pos = QPoint();
+                    _dragged_indexes.clear();
+
                     if (!urls.empty())
                     {
                         auto* mime_data = new QMimeData();
@@ -708,13 +775,9 @@ bool MainWindow::eventFilter(QObject* watched, QEvent* event)
                         drag->setMimeData(mime_data);
                         drag->exec(Qt::CopyAction);
 
-                        _is_dragging = false;
-                        _drag_start_pos = QPoint();
-                        _dragged_indexes.clear();
+                        return true;
                     }
                 }
-
-                return true;
             }
             break;
         case QEvent::ContextMenu:
@@ -888,11 +951,6 @@ void MainWindow::onLibraryLoadFinished(int files_loaded, int files_in_cache, flo
 void MainWindow::onShowDuplicateAlbums()
 {
     setBreadCrumb(std::make_unique<AudioLibraryViewDuplicateAlbums>());
-}
-
-void MainWindow::onBreadCrumbClicked()
-{
-    restoreBreadCrumb(sender());
 }
 
 void MainWindow::onHistoryBack()
@@ -1452,18 +1510,13 @@ void MainWindow::updateAfterHistoryChange()
 
     _view_selector.setButtonCheckedFromId(_history.getCurrentItems().front()->view->getId());
 
-    _breadcrumb_buttons.clear();
-
     std::vector<const History::Item*> current_history_items = _history.getCurrentItems();
 
+    std::vector<QString> texts;
     for (const History::Item* item : current_history_items)
-    {
-        auto* button = new QPushButton(item->view->getDisplayName(), this);
-        connect(button, &QPushButton::clicked, this, &MainWindow::onBreadCrumbClicked);
-        _breadcrumb_buttons.push_back(std::unique_ptr<QObject, LateDeleter>(button));
+        texts.push_back(item->view->getDisplayName());
 
-        _breadcrumb_layout->addWidget(button);
-    }
+    _breadcrumb_widget->setButtonTexts(texts);
 
     std::shared_ptr<ViewRestoreData> restore_data;
     if (current_history_items.back()->restore_data)
@@ -1507,18 +1560,12 @@ void MainWindow::addBreadCrumb(std::unique_ptr<AudioLibraryView> view)
     updateAfterHistoryChange();
 }
 
-void MainWindow::restoreBreadCrumb(QObject* object)
+void MainWindow::restoreBreadCrumb(size_t index)
 {
-    if (_breadcrumb_buttons.back().get() == object)
-        return; // nothing to do
+    const size_t n = _breadcrumb_widget->getButtonCount();
+    const size_t new_n = index + 1;
 
-    // remove all breadcrumbs behind the given one
-
-    auto found = std::ranges::find_if(_breadcrumb_buttons, [object](const std::unique_ptr<QObject, LateDeleter>& i){
-        return i.get() == object;
-    });
-
-    for(auto it = found + 1, end = _breadcrumb_buttons.end(); it != end; ++it)
+    for ([[maybe_unused]] auto i : std::views::iota(new_n, n))
         _history.back();
 
     updateAfterHistoryChange();
