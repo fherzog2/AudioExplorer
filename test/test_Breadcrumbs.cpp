@@ -33,7 +33,7 @@ TEST(Breadcrumbs, Signals)
 
     BreadcrumbWidget breadcrumbs(nullptr);
 
-    size_t clicked_button_index = -1;
+    size_t clicked_button_index = std::numeric_limits<size_t>::max();
     QObject::connect(&breadcrumbs, &BreadcrumbWidget::buttonClicked, &breadcrumbs, [&clicked_button_index](size_t index){ clicked_button_index = index; });
 
     breadcrumbs.setButtonTexts({"A"});
