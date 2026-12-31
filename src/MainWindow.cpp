@@ -243,14 +243,19 @@ void ViewSelector::setButtonCheckedFromId(const QString& id)
         std::make_pair(_genre_button, AudioLibraryViewAllGenres::getBaseId()),
     };
 
+    // check the radio button which matches the id
+
     for (const auto& button_and_id : buttons_and_ids)
     {
         if (id.startsWith(button_and_id.second))
         {
             button_and_id.first->setChecked(true);
+            _filter_box->setEnabled(button_and_id.first != _year_button);
             return;
         }
     }
+
+    // id does not match any radio button, so uncheck them all
 
     for (const auto& button_and_id : buttons_and_ids)
         button_and_id.first->setAutoExclusive(false);
@@ -260,6 +265,8 @@ void ViewSelector::setButtonCheckedFromId(const QString& id)
 
     for (const auto& button_and_id : buttons_and_ids)
         button_and_id.first->setAutoExclusive(true);
+
+    _filter_box->setEnabled(false);
 }
 
 void ViewSelector::radioButtonSelected()

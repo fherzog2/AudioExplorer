@@ -128,6 +128,7 @@ add_executable(tests
                test/test_History.cpp
                test/test_ThreadSafeAudioLibrary.cpp
                test/test_TrackInfo.cpp
+               test/test_ViewSelector.cpp
                test/test_VisualIndexRestoration.cpp
                test/tools.h)
 target_link_libraries(tests GTest::gtest GTest::gtest_main AudioExplorer_objects)
